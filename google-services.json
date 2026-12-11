@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "148255063705",
+    "project_id": "etic-13d67",
+    "storage_bucket": "etic-13d67.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:148255063705:android:d420d9f5ab6755ee194208",
+        "android_client_info": {
+          "package_name": "com.rasel.simplechat"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAOFPt_eWL-WK9NvxE9VAMmniVuKH8Sp3c"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
