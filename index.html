@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f4c4a">
+<link rel="manifest" href="manifest.json">
+<title>বার্তা – চ্যাট অ্যাপ</title>
+<style>
+:root{--ink:#10201f;--teal:#0f4c4a;--teal2:#16716d;--bg:#ece7dc;--panel:#fffdf8;--mine:#cfeee0;--line:#e0dacd;--mute:#6f7a78;--acc:#e0a526;--red:#b3402a}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;font-family:"Noto Sans Bengali","Kalpurush","SolaimanLipi",system-ui,sans-serif;color:var(--ink);background:#d9d3c5}
+button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
+input,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.scr{height:100%}
+/* setup + auth */
+.card{max-width:420px;margin:0 auto;min-height:100%;background:var(--panel);padding:calc(env(safe-area-inset-top,0px) + 32px) 24px 32px;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.card h1{font-size:26px;color:var(--teal)}
+.card p{color:var(--mute);line-height:1.6;font-size:14px}
+.card input{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.btn{background:var(--teal2);color:#fff;padding:13px;border-radius:12px;font-weight:700;width:100%}
+.tabs{display:flex;background:var(--bg);border-radius:12px;padding:4px}
+.tabs button{flex:1;padding:9px;border-radius:9px;font-weight:600;color:var(--mute)}
+.tabs button.on{background:var(--panel);color:var(--teal)}
+.err{color:var(--red);font-size:14px;min-height:20px}
+code{background:var(--bg);padding:1px 6px;border-radius:5px;font-size:13px}
+/* main */
+#main{display:flex;max-width:1200px;margin:0 auto;background:var(--panel);box-shadow:0 4px 24px #0002}
+.side{width:380px;max-width:100%;display:flex;flex-direction:column;border-right:1px solid var(--line);background:var(--panel)}
+.pane{flex:1;display:flex;flex-direction:column;background:var(--bg);min-width:0}
+header{background:var(--teal);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 10px;display:flex;align-items:center;gap:8px;min-height:62px}
+header .ttl{flex:1;min-width:0}
+header .ttl b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .ttl small{font-size:12px;opacity:.78;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:19px;flex:none}
+.ic:active{background:#ffffff26}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:18px;flex:none}
+header .av{width:38px;height:38px;font-size:16px}
+.srch{padding:8px 12px;border-bottom:1px solid var(--line)}
+.srch input{width:100%;padding:9px 14px;border:0;border-radius:20px;background:var(--bg);outline:none}
+#rooms{flex:1;overflow-y:auto}
+.room{display:flex;gap:12px;padding:11px 14px;border-bottom:1px solid var(--line);width:100%;text-align:left;align-items:center}
+.room:hover,.room.on{background:#f3eee2}
+.room .m{flex:1;min-width:0}
+.room .t{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.room .t small{font-weight:400;color:var(--mute);font-size:12px;white-space:nowrap}
+.room .p{display:flex;justify-content:space-between;gap:8px;color:var(--mute);font-size:14px;margin-top:2px}
+.room .p span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{background:var(--acc);color:#2b2200;font-size:12px;font-weight:700;min-width:20px;height:20px;border-radius:10px;display:grid;place-items:center;padding:0 6px;flex:none}
+.empty{padding:40px 24px;text-align:center;color:var(--mute);line-height:1.7}
+#msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:3px}
+.day{align-self:center;background:#fffdf8cc;color:var(--mute);font-size:12px;padding:3px 12px;border-radius:10px;margin:8px 0}
+.b{max-width:78%;padding:6px 10px 3px;border-radius:12px;border-top-left-radius:3px;line-height:1.45;word-wrap:break-word;overflow-wrap:anywhere;white-space:pre-wrap;background:var(--panel);align-self:flex-start;box-shadow:0 1px 1px #0001}
+.b.me{background:var(--mine);align-self:flex-end;border-radius:12px;border-top-right-radius:3px}
+.b .who{font-size:12px;font-weight:700;display:block}
+.b img{display:block;max-width:100%;max-height:300px;border-radius:8px;margin:2px 0;cursor:pointer}
+.b i{display:block;text-align:right;font-style:normal;font-size:11px;color:var(--mute)}
+.b .tk{color:#9aa5a3;margin-left:3px}.b .tk.seen{color:#2a9bd6}
+form{display:flex;gap:8px;padding:8px 8px calc(env(safe-area-inset-bottom,0px) + 8px);background:var(--bg);align-items:flex-end}
+textarea{flex:1;resize:none;border:0;border-radius:22px;padding:11px 16px;max-height:110px;background:var(--panel);outline:none}
+.send{width:46px;height:46px;border-radius:50%;background:var(--teal2);color:#fff;font-size:20px;flex:none}
+.att{width:46px;height:46px;border-radius:50%;font-size:22px;flex:none;color:var(--teal2)}
+.fab{position:absolute}
+#welcome{flex:1;display:grid;place-items:center;text-align:center;color:var(--mute);padding:24px;line-height:1.8}
+dialog{border:0;border-radius:16px;padding:18px;width:min(92%,400px);margin:auto;background:var(--panel);max-height:80vh}
+dialog::backdrop{background:#0008}
+dialog h2{font-size:18px;margin-bottom:10px}
+dialog input[type=text]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+#ulist{max-height:42vh;overflow-y:auto;margin:6px 0 12px;border:1px solid var(--line);border-radius:10px}
+.u{display:flex;gap:10px;align-items:center;padding:9px 10px;width:100%;text-align:left;border-bottom:1px solid var(--line)}
+.u:last-child{border:0}
+.u .av{width:36px;height:36px;font-size:15px}
+.u .m{flex:1;min-width:0}.u small{color:var(--mute);display:block;font-size:12px}
+.row{display:flex;gap:8px;justify-content:flex-end}
+.row button{padding:9px 16px;border-radius:10px;background:var(--line)}
+.row .ok{background:var(--teal2);color:#fff}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#222;color:#fff;padding:9px 16px;border-radius:20px;font-size:14px;z-index:9}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media(max-width:760px){
+ .side{width:100%;border:0}.pane{position:fixed;inset:0;transform:translateX(100%);transition:transform .22s;z-index:5}
+ #main.open .pane{transform:none}.bk{display:grid!important}
+}
+@media(min-width:761px){.bk{display:none!important}}
+@media(prefers-reduced-motion:reduce){.pane{transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- Firebase সেটআপ বাকি থাকলে এই পর্দা দেখাবে -->
+<div id="setup" class="scr" hidden><div class="card">
+  <h1>সেটআপ দরকার</h1>
+  <p>অ্যাপটি এখনো Firebase-এর সাথে যুক্ত হয়নি। <code>index.html</code> ফাইলের একদম উপরে <code>FIREBASE_CONFIG</code>-এর ভেতরে আপনার Firebase প্রজেক্টের তথ্য বসান।</p>
+  <p>ধাপগুলো <code>README.txt</code> ফাইলে বাংলায় লেখা আছে।</p>
+</div></div>
+
+<div id="auth" class="scr" hidden><form class="card" id="af">
+  <h1>বার্তা</h1>
+  <p>বন্ধু ও পরিবারের সাথে প্রতিদিনের তথ্য আদান-প্রদান করুন।</p>
+  <div class="tabs"><button type="button" id="tl" class="on">লগইন</button><button type="button" id="ts">নতুন অ্যাকাউন্ট</button></div>
+  <input id="an" placeholder="আপনার নাম" maxlength="30" autocomplete="name" hidden>
+  <input id="ae" type="email" placeholder="ইমেইল" autocomplete="email" required>
+  <input id="ap" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" autocomplete="current-password" required minlength="6">
+  <div class="err" id="aerr" role="alert"></div>
+  <button class="btn" id="abtn">লগইন করুন</button>
+</form></div>
+
+<div id="main" class="scr" hidden>
+  <aside class="side">
+    <header>
+      <div class="av" id="myav" style="background:var(--teal2)"></div>
+      <div class="ttl"><b id="myname"></b><small>আপনার অ্যাকাউন্ট</small></div>
+      <button class="ic" id="newchat" title="নতুন চ্যাট" aria-label="নতুন চ্যাট">💬</button>
+      <button class="ic" id="newgrp" title="নতুন গ্রুপ" aria-label="নতুন গ্রুপ">👥</button>
+      <button class="ic" id="logout" title="লগআউট" aria-label="লগআউট">⎋</button>
+    </header>
+    <div class="srch"><input id="q" type="search" placeholder="চ্যাট খুঁজুন…"></div>
+    <div id="rooms"></div>
+  </aside>
+  <section class="pane">
+    <div id="welcome">আপনার বার্তাগুলো এখানে দেখা যাবে।<br>বাঁ দিক থেকে একটি চ্যাট বেছে নিন<br>অথবা 💬 চেপে নতুন চ্যাট শুরু করুন।</div>
+    <div id="chatbox" hidden style="display:flex;flex-direction:column;height:100%">
+      <header>
+        <button class="ic bk" id="back" aria-label="পেছনে" style="display:none">←</button>
+        <div class="av" id="cav"></div>
+        <div class="ttl"><b id="cname"></b><small id="cstat"></small></div>
+      </header>
+      <div id="msgs"></div>
+      <form id="f">
+        <button type="button" class="att" id="attb" aria-label="ছবি পাঠান">📎</button>
+        <input type="file" id="file" accept="image/*" hidden>
+        <textarea id="t" rows="1" placeholder="বার্তা লিখুন…"></textarea>
+        <button class="send" aria-label="পাঠান">➤</button>
+      </form>
+    </div>
+  </section>
+</div>
+
+<dialog id="dlg">
+  <h2 id="dtitle"></h2>
+  <input type="text" id="gname" placeholder="গ্রুপের নাম" maxlength="40" hidden>
+  <input type="text" id="us" placeholder="নাম বা ইমেইল দিয়ে খুঁজুন">
+  <div id="ulist"></div>
+  <div class="row"><button type="button" id="dno">বাতিল</button><button type="button" class="ok" id="dyes" hidden>গ্রুপ তৈরি করুন</button></div>
+</dialog>
+<div id="toast" hidden></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* ===== এখানে আপনার Firebase তথ্য বসান (README.txt দেখুন) ===== */
+const FIREBASE_CONFIG={
+  apiKey:"PASTE_API_KEY",
+  authDomain:"barta-35903.firebaseapp.com",
+  projectId:"barta-35903",
+  storageBucket:"barta-35903.firebasestorage.app",
+  messagingSenderId:"729347610338",
+  appId:"1:729347610338:web:6f1c55298ceae9fcacf0bb"
+};
+/* ================================================================ */
+
+const $=s=>document.querySelector(s);
+const COLORS=["#16716d","#b5532b","#5b4b9a","#2f6f9f","#a03a5c","#6a7d2b","#8a6a1f"];
+const bn=s=>String(s).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ms=t=>t&&t.toMillis?t.toMillis():(t||0);
+const hm=t=>bn(new Date(ms(t)).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}));
+const color=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return COLORS[h%COLORS.length]};
+const ini=n=>[...String(n||"?").trim()][0]||"?";
+function dayLabel(t){const d=new Date(ms(t)),n=new Date(),y=new Date(Date.now()-864e5);
+  if(d.toDateString()==n.toDateString())return"আজ";if(d.toDateString()==y.toDateString())return"গতকাল";
+  return bn(d.toLocaleDateString("en-GB"))}
+function toast(m){const e=$("#toast");e.textContent=m;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
+function show(id){["#setup","#auth","#main"].forEach(s=>$(s).hidden=s!==id)}
+const ERR={"auth/email-already-in-use":"এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট খোলা হয়েছে।","auth/invalid-email":"ইমেইলটি সঠিক নয়।",
+ "auth/weak-password":"পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।","auth/invalid-credential":"ইমেইল বা পাসওয়ার্ড ভুল।","auth/wrong-password":"ইমেইল বা পাসওয়ার্ড ভুল।",
+ "auth/user-not-found":"ইমেইল বা পাসওয়ার্ড ভুল।","auth/network-request-failed":"ইন্টারনেট সংযোগ পরীক্ষা করুন।","auth/too-many-requests":"অনেকবার চেষ্টা হয়েছে, একটু পরে আবার করুন।",
+ "auth/operation-not-allowed":"Firebase-এ Email/Password সাইন-ইন চালু করা হয়নি।"};
+
+let auth,db,FV,me=null,users={},chats=[],tmp={},curId=null,msgs=[],unsubs=[],unsubMsg=null,hb=null,mode="login",signingUp=false,dmode="direct",picked=new Set();
+
+if(!FIREBASE_CONFIG.apiKey||FIREBASE_CONFIG.apiKey.startsWith("PASTE")){show("#setup")}
+else if(typeof firebase==="undefined"){show("#setup");$("#setup .card").insertAdjacentHTML("beforeend","<p><b>ইন্টারনেট সংযোগ নেই</b> – Firebase লাইব্রেরি লোড হয়নি।</p>")}
+else init();
+
+function init(){
+  firebase.initializeApp(FIREBASE_CONFIG);auth=firebase.auth();db=firebase.firestore();FV=firebase.firestore.FieldValue;
+  auth.onAuthStateChanged(u=>{if(u){me=u;start()}else{me=null;stop();show("#auth")}});
+}
+/* ---------- লগইন / সাইন আপ ---------- */
+function setMode(m){mode=m;$("#tl").classList.toggle("on",m=="login");$("#ts").classList.toggle("on",m=="signup");
+  $("#an").hidden=m!="signup";$("#abtn").textContent=m=="signup"?"অ্যাকাউন্ট খুলুন":"লগইন করুন";$("#aerr").textContent="";
+  $("#ap").autocomplete=m=="signup"?"new-password":"current-password"}
+$("#tl").onclick=()=>setMode("login");$("#ts").onclick=()=>setMode("signup");
+$("#af").onsubmit=async e=>{e.preventDefault();$("#aerr").textContent="";
+  const email=$("#ae").value.trim(),pw=$("#ap").value,name=$("#an").value.trim();
+  try{
+    if(mode=="signup"){
+      if(!name){$("#aerr").textContent="আপনার নাম লিখুন।";return}
+      signingUp=true;
+      const c=await auth.createUserWithEmailAndPassword(email,pw);
+      await c.user.updateProfile({displayName:name});
+      await db.collection("users").doc(c.user.uid).set({name,email,lastSeen:FV.serverTimestamp()});
+      signingUp=false;start(true);
+    }else await auth.signInWithEmailAndPassword(email,pw);
+  }catch(x){signingUp=false;$("#aerr").textContent=ERR[x.code]||("সমস্যা হয়েছে: "+(x.code||x.message))}};
+$("#logout").onclick=()=>{if(confirm("লগআউট করবেন?"))auth.signOut()};
+
+/* ---------- শুরু ও বন্ধ ---------- */
+function start(again){
+  if(!again&&unsubs.length)return;
+  if(again)stop(true);
+  show("#main");
+  if(!signingUp)ensureDoc();
+  touch();clearInterval(hb);hb=setInterval(touch,30000);
+  unsubs.push(db.collection("users").limit(500).onSnapshot(s=>{users={};s.forEach(d=>users[d.id]=Object.assign({id:d.id},d.data()));head();list();stat()},e=>toast("ব্যবহারকারী লোড হয়নি: "+e.code)));
+  unsubs.push(db.collection("chats").where("members","array-contains",me.uid).onSnapshot(s=>{chats=s.docs.map(d=>Object.assign({id:d.id},d.data()));list();stat()},e=>toast("চ্যাট লোড হয়নি: "+e.code)));
+  head();
+}
+function stop(keepUi){unsubs.forEach(f=>f());unsubs=[];unsubMsg&&unsubMsg();unsubMsg=null;clearInterval(hb);users={};chats=[];msgs=[];curId=null;
+  if(!keepUi){$("#main").classList.remove("open");$("#chatbox").hidden=true;$("#welcome").hidden=false}}
+async function ensureDoc(){try{const r=db.collection("users").doc(me.uid);const d=await r.get();
+  if(!d.exists||!d.data().name)await r.set({name:me.displayName||(me.email||"").split("@")[0],email:me.email||""},{merge:true})}catch(e){}}
+function touch(){if(me)db.collection("users").doc(me.uid).set({lastSeen:FV.serverTimestamp()},{merge:true}).catch(()=>{})}
+function myName(){return(users[me.uid]&&users[me.uid].name)||me.displayName||(me.email||"").split("@")[0]}
+function head(){if(!me)return;const n=myName();$("#myname").textContent=n;const a=$("#myav");a.textContent=ini(n)}
+
+/* ---------- চ্যাট তালিকা ---------- */
+const getChat=id=>chats.find(c=>c.id===id)||tmp[id];
+const otherId=c=>(c.members||[]).find(u=>u!==me.uid);
+function title(c){return c.isGroup?(c.name||"গ্রুপ"):((users[otherId(c)]||{}).name||"ব্যবহারকারী")}
+function list(){
+  const el=$("#rooms"),q=$("#q").value.trim().toLowerCase();
+  const rs=chats.filter(c=>title(c).toLowerCase().includes(q)).sort((a,b)=>ms(b.lastTs)-ms(a.lastTs));
+  if(!rs.length){el.innerHTML='<div class="empty">'+(q?"কিছু পাওয়া যায়নি।":"এখনো কোনো চ্যাট নেই।<br>উপরের 💬 বাটনে চেপে বন্ধুকে খুঁজুন ও চ্যাট শুরু করুন।")+"</div>";return}
+  el.innerHTML="";
+  rs.forEach(c=>{const t=title(c),u=(c.unread||{})[me.uid]||0,b=document.createElement("button");
+    b.className="room"+(c.id===curId?" on":"");
+    const pre=c.lastFrom===me.uid?"আপনি: ":"";
+    b.innerHTML=`<div class="av" style="background:${color(c.isGroup?c.id:otherId(c))}">${esc(c.isGroup?"👥":ini(t))}</div><div class="m"><div class="t"><span>${esc(t)}</span><small>${c.lastTs?hm(c.lastTs):""}</small></div><div class="p"><span>${c.lastMsg?esc(pre+c.lastMsg):"নতুন চ্যাট"}</span>${u?`<span class="badge">${bn(u>99?"99+":u)}</span>`:""}</div></div>`;
+    b.onclick=()=>openChat(c.id);el.append(b)})}
+$("#q").oninput=list;
+
+/* ---------- চ্যাট খোলা ---------- */
+function openChat(id){
+  const c=getChat(id);if(!c)return;
+  $("#main").classList.add("open");
+  if(curId===id&&unsubMsg){return}
+  curId=id;unsubMsg&&unsubMsg();msgs=[];
+  $("#welcome").hidden=true;$("#chatbox").hidden=false;
+  unsubMsg=db.collection("chats").doc(id).collection("messages").orderBy("ts").limitToLast(300).onSnapshot(s=>{
+    msgs=s.docs.map(d=>Object.assign({id:d.id},d.data({serverTimestamps:"estimate"})));draw();seen()},e=>toast("বার্তা লোড হয়নি: "+e.code));
+  stat();list();$("#t").focus&&innerWidth>760&&$("#t").focus();
+}
+$("#back").onclick=()=>{$("#main").classList.remove("open");unsubMsg&&unsubMsg();unsubMsg=null;curId=null;$("#chatbox").hidden=true;$("#welcome").hidden=false;list()};
+function stat(){
+  const c=curId&&getChat(curId);if(!c)return;const t=title(c);
+  $("#cname").textContent=t;const a=$("#cav");a.textContent=c.isGroup?"👥":ini(t);a.style.background=color(c.isGroup?c.id:otherId(c));
+  if(c.isGroup)$("#cstat").textContent=(c.members||[]).map(u=>u===me.uid?"আপনি":((users[u]||{}).name||"?")).join(", ");
+  else{const u=users[otherId(c)]||{};const on=u.lastSeen&&Date.now()-ms(u.lastSeen)<75000;
+    $("#cstat").textContent=on?"অনলাইন":(u.lastSeen?"সর্বশেষ দেখা "+dayLabel(u.lastSeen)+" "+hm(u.lastSeen):"")}}
+function draw(){
+  const el=$("#msgs"),c=getChat(curId);if(!c)return;
+  const near=el.scrollHeight-el.scrollTop-el.clientHeight<140;let d="",h="";
+  if(!msgs.length)h='<div class="empty">এখনো কোনো বার্তা নেই। প্রথম বার্তাটি লিখুন।</div>';
+  const others=(c.members||[]).filter(u=>u!==me.uid);
+  msgs.forEach(m=>{const mine=m.from===me.uid,l=dayLabel(m.ts);
+    if(l!==d){d=l;h+=`<div class="day">${l}</div>`}
+    const sn=others.every(u=>(m.seenBy||[]).includes(u));
+    h+=`<div class="b${mine?" me":""}">${c.isGroup&&!mine?`<span class="who" style="color:${color(m.from)}">${esc((users[m.from]||{}).name||"?")}</span>`:""}${m.img?`<img src="${m.img}" alt="ছবি" onclick="viewImg(this.src)">`:""}${m.text?esc(m.text):""}<i>${hm(m.ts)}${mine?`<span class="tk${sn?" seen":""}">${sn?"✓✓":"✓"}</span>`:""}</i></div>`});
+  el.innerHTML=h;if(near||!el.dataset.init){el.scrollTop=el.scrollHeight;el.dataset.init=1}}
+function viewImg(src){const w=window.open();if(w){w.document.write(`<body style="margin:0;background:#000"><img src="${src}" style="width:100%">`)}}
+function seen(){
+  if(!curId||document.visibilityState!=="visible")return;
+  const ref=db.collection("chats").doc(curId),un=msgs.filter(m=>m.from!==me.uid&&!(m.seenBy||[]).includes(me.uid));
+  const c=getChat(curId),hasUnread=c&&(c.unread||{})[me.uid];
+  if(!un.length&&!hasUnread)return;
+  const b=db.batch();un.forEach(m=>b.update(ref.collection("messages").doc(m.id),{seenBy:FV.arrayUnion(me.uid)}));
+  b.update(ref,{["unread."+me.uid]:0});b.commit().catch(()=>{})}
+document.addEventListener("visibilitychange",seen);
+
+/* ---------- বার্তা পাঠানো ---------- */
+async function send(data){
+  const c=getChat(curId);if(!c)return;
+  const ref=db.collection("chats").doc(curId),m=ref.collection("messages").doc(),b=db.batch();
+  b.set(m,Object.assign({from:me.uid,ts:FV.serverTimestamp(),seenBy:[me.uid]},data));
+  const up={lastMsg:data.img?"📷 ছবি":data.text.slice(0,80),lastFrom:me.uid,lastTs:FV.serverTimestamp()};
+  (c.members||[]).forEach(u=>{if(u!==me.uid)up["unread."+u]=FV.increment(1)});
+  b.update(ref,up);
+  try{await b.commit()}catch(e){toast("পাঠানো যায়নি: "+(e.code||e.message))}}
+$("#f").onsubmit=e=>{e.preventDefault();const v=$("#t").value.trim();if(!v)return;$("#t").value="";$("#t").style.height="";send({text:v})};
+$("#t").addEventListener("input",e=>{e.target.style.height="auto";e.target.style.height=e.target.scrollHeight+"px"});
+$("#t").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&innerWidth>760){e.preventDefault();$("#f").requestSubmit()}});
+$("#attb").onclick=()=>$("#file").click();
+$("#file").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
+    const k=Math.min(1,800/Math.max(im.width,im.height)),cv=document.createElement("canvas");
+    cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);
+    const u=cv.toDataURL("image/jpeg",.6);if(u.length>700000){toast("ছবিটি অনেক বড়, ছোট ছবি দিন।");return}send({img:u,text:""})};
+    im.onerror=()=>toast("ছবিটি খোলা যায়নি।");im.src=r.result};r.readAsDataURL(f)};
+
+/* ---------- নতুন চ্যাট / গ্রুপ ---------- */
+function openDlg(m){dmode=m;picked=new Set();$("#dtitle").textContent=m=="group"?"নতুন গ্রুপ":"নতুন চ্যাট";
+  $("#gname").hidden=m!="group";$("#gname").value="";$("#dyes").hidden=m!="group";$("#us").value="";ulist();$("#dlg").showModal()}
+$("#newchat").onclick=()=>openDlg("direct");$("#newgrp").onclick=()=>openDlg("group");
+$("#dno").onclick=()=>$("#dlg").close();$("#us").oninput=ulist;
+function ulist(){
+  const q=$("#us").value.trim().toLowerCase(),el=$("#ulist");
+  const us=Object.values(users).filter(u=>u.id!==me.uid&&u.name&&(u.name+" "+(u.email||"")).toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
+  if(!us.length){el.innerHTML='<div class="empty">কাউকে পাওয়া যায়নি।<br>বন্ধুকে এই অ্যাপে অ্যাকাউন্ট খুলতে বলুন।</div>';return}
+  el.innerHTML="";us.forEach(u=>{const b=document.createElement("button");b.type="button";b.className="u";
+    b.innerHTML=`<div class="av" style="background:${color(u.id)}">${esc(ini(u.name))}</div><div class="m">${esc(u.name)}<small>${esc(u.email||"")}</small></div>${dmode=="group"?`<span>${picked.has(u.id)?"☑":"☐"}</span>`:""}`;
+    b.onclick=()=>{if(dmode=="group"){picked.has(u.id)?picked.delete(u.id):picked.add(u.id);ulist()}else startDirect(u.id)};el.append(b)})}
+async function startDirect(uid){
+  const id=[me.uid,uid].sort().join("_"),data={members:[me.uid,uid].sort(),isGroup:false};
+  try{await db.collection("chats").doc(id).set(data,{merge:true});tmp[id]=data;$("#dlg").close();openChat(id)}
+  catch(e){toast("চ্যাট শুরু করা যায়নি: "+(e.code||e.message))}}
+$("#dyes").onclick=async()=>{
+  const name=$("#gname").value.trim();if(!name){toast("গ্রুপের নাম দিন।");return}
+  if(!picked.size){toast("কমপক্ষে একজন সদস্য বাছুন।");return}
+  const data={members:[me.uid,...picked],isGroup:true,name,admin:me.uid,createdAt:FV.serverTimestamp()};
+  try{const r=await db.collection("chats").add(data);tmp[r.id]=data;$("#dlg").close();openChat(r.id)}
+  catch(e){toast("গ্রুপ তৈরি হয়নি: "+(e.code||e.message))}};
+window.addEventListener("online",()=>toast("অনলাইনে ফিরেছেন"));
+</script>
+</body>
+</html>
